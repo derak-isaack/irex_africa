@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberbullying Detection - IREX Africa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .main-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .hero-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .input-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .result-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .harmful-result {
+            border-left: 5px solid #dc3545;
+            background: linear-gradient(135deg, #ffe6e6 0%, #ffcccc 100%);
+        }
+        .safe-result {
+            border-left: 5px solid #28a745;
+            background: linear-gradient(135deg, #e6ffe6 0%, #ccffcc 100%);
+        }
+        .neutral-result {
+            border-left: 5px solid #ffc107;
+            background: linear-gradient(135deg, #fff8e6 0%, #fff2cc 100%);
+        }
+        .confidence-bar {
+            height: 20px;
+            border-radius: 10px;
+            background: #e9ecef;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+        .confidence-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        .harmful-fill { background: linear-gradient(90deg, #dc3545, #ff6b6b); }
+        .safe-fill { background: linear-gradient(90deg, #28a745, #51cf66); }
+        .neutral-fill { background: linear-gradient(90deg, #ffc107, #ffd43b); }
+        .btn-analyze {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .btn-analyze:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+        .text-input {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 1rem;
+            font-size: 1.1rem;
+            transition: border-color 0.3s ease;
+        }
+        .text-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .metric-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 0.5rem;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #495057;
+        }
+        .metric-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .explanation-text {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-style: italic;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="main-container">
+            <!-- Hero Section -->
+            <div class="hero-card">
+                <h1 class="display-5 text-primary mb-3">
+                    <i class="fas fa-shield-alt"></i> Cyberbullying Detection
+                </h1>
+                <p class="lead text-muted mb-0">
+                    IREX Africa - Protecting Digital Spaces for Women and Girls
+                </p>
+                <p class="text-muted mt-2">
+                    Analyze text content for harmful language and cyberbullying patterns
+                </p>
+            </div>
+
+            <!-- Input Section -->
+            <div class="input-card">
+                <h4 class="text-primary mb-3">
+                    <i class="fas fa-edit"></i> Text Analysis
+                </h4>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="text" class="form-label fw-bold">Enter text to analyze:</label>
+                        <textarea
+                            class="form-control text-input"
+                            id="text"
+                            name="text"
+                            rows="4"
+                            placeholder="Paste or type the text content you want to analyze for cyberbullying..."
+                            required
+                        ></textarea>
+                    </div>
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-analyze">
+                            <i class="fas fa-search"></i> Analyze Content
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Results Section -->
+            {% if result %}
+            <div class="result-card {% if result.classification == 'Harmful/Cyberbullying' %}harmful-result{% elif result.classification == 'Non-Harmful' %}safe-result{% else %}neutral-result{% endif %}">
+                <h4 class="mb-3">
+                    {% if result.classification == 'Harmful/Cyberbullying' %}
+                        <i class="fas fa-exclamation-triangle text-danger"></i> Harmful Content Detected
+                    {% elif result.classification == 'Non-Harmful' %}
+                        <i class="fas fa-check-circle text-success"></i> Safe Content
+                    {% else %}
+                        <i class="fas fa-info-circle text-warning"></i> Neutral Content
+                    {% endif %}
+                </h4>
+
+                <!-- Metrics Row -->
+                <div class="row text-center mb-3">
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-value {% if result.classification == 'Harmful/Cyberbullying' %}text-danger{% elif result.classification == 'Non-Harmful' %}text-success{% else %}text-warning{% endif %}">
+                                {{ result.confidence }}%
+                            </div>
+                            <div class="metric-label">Confidence</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-value text-danger">{{ result.harmful_score }}%</div>
+                            <div class="metric-label">Harmful Score</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-value text-primary">{{ result.classification }}</div>
+                            <div class="metric-label">Classification</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Confidence Bar -->
+                <div class="confidence-bar">
+                    <div class="confidence-fill {% if result.classification == 'Harmful/Cyberbullying' %}harmful-fill{% elif result.classification == 'Non-Harmful' %}safe-fill{% else %}neutral-fill{% endif %}" style="width: {{ result.confidence }}%">
+                    </div>
+                </div>
+
+                <!-- Analysis Text -->
+                <div class="mt-3">
+                    <h6 class="fw-bold">Analyzed Text:</h6>
+                    <p class="text-muted fst-italic">"{{ result.text }}"</p>
+                </div>
+
+                <!-- Explanation -->
+                <div class="explanation-text">
+                    <i class="fas fa-lightbulb"></i> {{ result.explanation }}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Footer -->
+            <div class="text-center mt-4">
+                <p class="text-white">
+                    <i class="fas fa-heart text-danger"></i>
+                    Built with Python & Flask for Social Good
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
